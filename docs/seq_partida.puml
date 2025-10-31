@@ -1,0 +1,47 @@
+@startuml
+actor Jugador
+participant Partida
+participant Mano
+participant Envido
+participant Truco
+participant Ronda
+
+Jugador -> Partida: jugar_partida()
+activate Partida
+
+Partida -> Partida: _elegir_puntaje_objetivo()
+
+loop mientras no hay ganador
+    Partida -> Partida: alternar_mano()
+    
+    Partida -> Mano: new Mano(j1, j2)
+    activate Mano
+    Mano -> Mano: repartir()
+    Mano --> Partida
+    deactivate Mano
+    
+    Partida -> Envido: jugar_envido()
+    activate Envido
+    Envido --> Partida: puntos_envido
+    deactivate Envido
+    
+    Partida -> Truco: jugar_truco()
+    activate Truco
+    Truco --> Partida: (aceptado, puntos_truco)
+    deactivate Truco
+    
+    opt truco aceptado
+        Partida -> Ronda: jugar_ronda()
+        activate Ronda
+        Ronda --> Partida: ganador
+        deactivate Ronda
+        
+        Partida -> Partida: ganador.puntos += puntos_truco
+    end
+    
+    Partida -> Partida: verificar_ganador()
+end
+
+Partida --> Jugador: ganador
+deactivate Partida
+@enduml

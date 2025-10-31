@@ -1,0 +1,44 @@
+@startuml
+actor Jugador
+participant Partida
+participant Ronda
+participant "Jugador 1" as J1
+participant "Jugador 2" as J2
+
+Jugador -> Partida: empezar_una_mano()
+activate Partida
+
+Partida -> Ronda: jugar_ronda()
+activate Ronda
+
+loop 3 veces maximo
+    Ronda -> J1: _pedir_carta()
+    activate J1
+    J1 --> Ronda: carta1
+    deactivate J1
+    
+    Ronda -> J2: _pedir_carta()
+    activate J2
+    J2 --> Ronda: carta2
+    deactivate J2
+    
+    Ronda -> Ronda: comparar_cartas()
+    
+    alt empate primera
+        Ronda -> Ronda: primera_empatada = true
+    else victoria
+        Ronda -> Ronda: victorias[ganador] += 1
+    end
+end
+
+opt victorias[jugador] == 2
+    Ronda --> Partida: ganador
+end
+
+Ronda -> Ronda: _resolver_final()
+Ronda --> Partida: ganador
+deactivate Ronda
+
+Partida --> Jugador
+deactivate Partida
+@enduml

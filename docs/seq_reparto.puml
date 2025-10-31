@@ -1,0 +1,45 @@
+@startuml
+actor Jugador
+participant Partida
+participant Mano
+participant Mazo
+participant "Jugador 1" as J1
+participant "Jugador 2" as J2
+
+Jugador -> Partida: empezar_una_mano()
+activate Partida
+
+Partida -> Mano: new Mano(j1, j2)
+activate Mano
+
+Mano -> Mazo: mezclar()
+activate Mazo
+Mazo --> Mano
+deactivate Mazo
+
+Mano -> Mazo: dar(3)
+activate Mazo
+Mazo --> Mano: cartas_j1
+deactivate Mazo
+
+Mano -> J1: recibir_cartas(cartas_j1)
+activate J1
+J1 --> Mano
+deactivate J1
+
+Mano -> Mazo: dar(3)
+activate Mazo
+Mazo --> Mano: cartas_j2
+deactivate Mazo
+
+Mano -> J2: recibir_cartas(cartas_j2)
+activate J2
+J2 --> Mano
+deactivate J2
+
+Mano --> Partida
+deactivate Mano
+
+Partida --> Jugador
+deactivate Partida
+@enduml

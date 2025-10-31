@@ -1,0 +1,40 @@
+@startuml
+actor Jugador
+participant Partida
+participant Envido
+participant "Jugador Mano" as Mano
+participant "Otro Jugador" as Otro
+
+Jugador -> Partida: empezar_una_mano()
+activate Partida
+
+Partida -> Envido: jugar_envido()
+activate Envido
+
+Envido -> Mano: cantar_envido()
+activate Mano
+Mano --> Envido: true
+deactivate Mano
+
+Envido -> Otro: responder_envido(2)
+activate Otro
+Otro --> Envido: true
+deactivate Otro
+
+Envido -> Mano: calcular_valor_envido()
+activate Mano
+Mano --> Envido: 30
+deactivate Mano
+
+Envido -> Otro: calcular_valor_envido()
+activate Otro
+Otro --> Envido: 27
+deactivate Otro
+
+Envido -> Mano: puntos += 2
+Envido --> Partida: 2
+deactivate Envido
+
+Partida --> Jugador
+deactivate Partida
+@enduml

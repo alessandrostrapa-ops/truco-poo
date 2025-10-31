@@ -1,0 +1,159 @@
+@startuml
+' Diagrama de clases - Juego de Truco (corregido para PlantUML)
+
+skinparam classAttributeIconSize 0
+
+' Clases principales
+class Carta {
+  +palo: String
+  +valor: Integer
+  +envido_value(): Integer
+  +es_buena_truco(): Boolean
+  +__repr__(): String
+  +__str__(): String
+}
+
+class Mazo {
+  -cartas: List«Carta»
+  +Mazo()
+  +mezclar(): void
+  +dar(n: Integer): List«Carta»
+}
+
+abstract class Jugador {
+  +nombre: String
+  +puntos: Integer
+  +mano: List«Carta»
+  +es_mano: Boolean
+  +recibir_cartas(cartas: List«Carta»): void
+  +mostrar_mano(): String
+  +calcular_valor_envido(): Integer
+  +cantar_envido(): Boolean
+  +responder_envido(oferta_valor: Integer): Boolean
+  +cantar_truco(): Boolean
+  +responder_truco(oferta: String): Boolean
+  +cantar_retruco_o_vale4(actual_valor: Integer): Integer
+}
+
+class Bot {
+  +conviene_envido(): Boolean
+  +conviene_real_envido(): Boolean
+  +conviene_truco(): Boolean
+  +tiene_carta_fuerte(): Boolean
+  +cantar_envido(): Boolean
+  +cantar_real_envido(): Boolean
+  +responder_envido(oferta_valor: Integer): Boolean
+  +cantar_truco(): Boolean
+  +responder_truco(oferta: String): Boolean
+  +cantar_retruco_o_vale4(actual_valor: Integer): Integer
+}
+
+class Humano {
+  -_ask_si_no(prompt: String): Boolean
+  +cantar_envido(): Boolean
+  +cantar_truco(): Boolean
+  +responder_envido(oferta_valor: Integer): Boolean
+  +responder_truco(oferta: String): Boolean
+  +cantar_retruco_o_vale4(actual_valor: Integer): Integer
+}
+
+class Mano {
+  +j1: Jugador
+  +j2: Jugador
+  -mazo: Mazo
+  +Mano(j1: Jugador, j2: Jugador)
+  +repartir(): void
+}
+
+class Ronda {
+  +jugador_mano_actual: Jugador
+  +j1: Jugador
+  +j2: Jugador
+  -victorias: Map«Jugador,Integer»
+  -ganador_primera: Jugador
+  -primera_empatada: Boolean
+  -nombres_rondas: List«String»
+  +Ronda(jugador_mano: Jugador, j1: Jugador, j2: Jugador)
+  +otro(jugador: Jugador): Jugador
+  +_pedir_carta(jugador: Jugador, mano_jugador: List«Carta»): Carta
+  +jugar_ronda(): Jugador
+  +_resolver_empate(nro_ronda: Integer, c1: Carta, c2: Carta): Jugador
+  +_resolver_final(): Jugador
+}
+
+class Envido {
+  +j1: Jugador
+  +j2: Jugador
+  +mano: Jugador
+  -ENVIDO_VAL: Integer
+  -REAL_ENVIDO_VAL: Integer
+  +Envido(j1: Jugador, j2: Jugador, mano_actual: Jugador)
+  +jugar_envido(): Integer
+  +otro(jugador: Jugador): Jugador
+  +_procesar_envido_entre(quien_canta: Jugador, quien_responde: Jugador): Integer
+  +_resolver_envido(j1: Jugador, j2: Jugador, puntos: Integer): Integer
+}
+
+class Truco {
+  +j1: Jugador
+  +j2: Jugador
+  +mano: Jugador
+  -TRUCO_VAL: Integer
+  -RETRUCO_VAL: Integer
+  -VALE4_VAL: Integer
+  +Truco(j1: Jugador, j2: Jugador, mano_actual: Jugador)
+  +jugar_truco(jugador_mano_canta: Boolean, otro_canta: Boolean): (Boolean,Integer)
+  +otro(jugador: Jugador): Jugador
+  +_procesar_truco(quien_canta: Jugador, quien_responde: Jugador, es_mano: Boolean): (Boolean,Integer)
+}
+
+class Partida {
+  +j1: Jugador
+  +j2: Jugador
+  +puntos_a: Integer
+  +jugador_mano_actual: Jugador
+  +Partida(jugador1: Jugador, jugador2: Jugador, puntos_a: Integer)
+  +elegir_mano_inicial(): void
+  +alternar_mano(): void
+  +otro(jugador: Jugador): Jugador
+  +empezar_una_mano(): void
+  +proceso_envido(): Integer
+  +proceso_truco(jugador_mano_canta: Boolean, otro_canta: Boolean): (Boolean,Integer)
+  +jugar_partida(): void
+  +_elegir_puntaje_objetivo(): void
+  +mano_actual: Jugador
+  +_otro(jugador: Jugador): Jugador
+  +_resolver_envido(j1: Jugador, j2: Jugador): Integer
+}
+
+' Relaciones / herencia
+Jugador <|-- Bot
+Jugador <|-- Humano
+
+' Composiciones y asociaciones
+Mazo "1" o-- "*" Carta : cartas
+Mano "1" o-- "1" Mazo : mazo
+Mano "1" --> "1" Jugador : j1
+Mano "1" --> "1" Jugador : j2
+
+Jugador "1" o-- "*" Carta : mano
+
+Ronda "1" --> "1" Jugador : jugador_mano_actual
+Ronda "1" --> "1" Jugador : j1
+Ronda "1" --> "1" Jugador : j2
+Ronda ..> ranking_truco : usar comparar_cartas
+
+Envido "1" --> "1" Jugador : j1
+Envido "1" --> "1" Jugador : j2
+Envido "1" --> "1" Jugador : mano
+
+Truco "1" --> "1" Jugador : j1
+Truco "1" --> "1" Jugador : j2
+Truco "1" --> "1" Jugador : mano
+
+Partida "1" --> "1" Mano
+Partida "1" --> "1" Envido
+Partida "1" --> "1" Truco
+Partida "1" --> "1" Ronda
+
+@enduml
